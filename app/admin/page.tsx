@@ -1,4 +1,5 @@
 'use client'
+import { Suspense } from 'react'
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Save, Trash2, Plus } from 'lucide-react'
@@ -21,7 +22,7 @@ function emptyTemplate(): Template {
   }
 }
 
-export default function AdminPage() {
+function AdminContent() {
   const router       = useRouter()
   const searchParams = useSearchParams()
   const editId       = searchParams.get('edit')
@@ -80,7 +81,6 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
-      {/* Header */}
       <div className="border-b border-zinc-800 sticky top-0 z-10 bg-zinc-950/90 backdrop-blur-sm p-3">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors text-xs font-bold">
@@ -95,21 +95,15 @@ export default function AdminPage() {
       </div>
 
       <div className="max-w-3xl mx-auto p-4">
-
-        {/* Editor */}
         {editing && (
           <div className="bg-zinc-900 border border-zinc-700 rounded-xl p-5 mb-6">
             <h2 className="text-sm font-bold mb-4">{form.id.startsWith('custom_') ? '새 템플릿 추가' : '템플릿 편집'}</h2>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-              {/* Name */}
               <div className="sm:col-span-2">
                 <label className="text-[11px] text-zinc-400 block mb-1">템플릿 이름 *</label>
                 <input value={form.name} onChange={e=>f('name',e.target.value)}
                   className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" placeholder="예: OEE 분析 대시보드"/>
               </div>
-
-              {/* Category */}
               <div>
                 <label className="text-[11px] text-zinc-400 block mb-1">카테고리</label>
                 <select value={form.cat} onChange={e=>f('cat',e.target.value)}
@@ -117,8 +111,6 @@ export default function AdminPage() {
                   {CATEGORIES.filter(c=>c!=='전체').map(c=><option key={c}>{c}</option>)}
                 </select>
               </div>
-
-              {/* Type */}
               <div>
                 <label className="text-[11px] text-zinc-400 block mb-1">차트 유형</label>
                 <select value={form.type} onChange={e=>f('type',e.target.value as Template['type'])}
@@ -126,8 +118,6 @@ export default function AdminPage() {
                   {TYPES.map(ty=><option key={ty}>{ty}</option>)}
                 </select>
               </div>
-
-              {/* Colors */}
               <div>
                 <label className="text-[11px] text-zinc-400 block mb-1">배경색</label>
                 <div className="flex gap-2">
@@ -156,44 +146,32 @@ export default function AdminPage() {
                   <input value={form.sec} onChange={e=>f('sec',e.target.value)} className="flex-1 px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500"/>
                 </div>
               </div>
-
-              {/* Data Colors */}
               <div className="sm:col-span-2">
-                <label className="text-[11px] text-zinc-400 block mb-1">데이터 컬러 (쉼표 구분, 예: #3B82F6,#10B981,#F59E0B)</label>
+                <label className="text-[11px] text-zinc-400 block mb-1">데이터 컬러 (쉼표 구분)</label>
                 <input value={dcStr} onChange={e=>setDcStr(e.target.value)}
                   className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500"/>
               </div>
-
-              {/* Mood */}
               <div className="sm:col-span-2">
                 <label className="text-[11px] text-zinc-400 block mb-1">무드 & 레퍼런스</label>
                 <input value={form.mood} onChange={e=>f('mood',e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" placeholder="예: McKinsey 스타일, 제조 대시보드"/>
+                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500"/>
               </div>
-
-              {/* Viz */}
               <div className="sm:col-span-2">
                 <label className="text-[11px] text-zinc-400 block mb-1">데이터 시각화</label>
                 <input value={form.viz} onChange={e=>f('viz',e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" placeholder="예: OEE 게이지 + 생산량 바 차트"/>
+                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500"/>
               </div>
-
-              {/* Layout */}
               <div className="sm:col-span-2">
                 <label className="text-[11px] text-zinc-400 block mb-1">레이아웃 설명</label>
                 <input value={form.layout} onChange={e=>f('layout',e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" placeholder="예: 상단 KPI 4개 + 중앙 차트 + 하단 알림"/>
+                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500"/>
               </div>
-
-              {/* Chars */}
               <div className="sm:col-span-2">
                 <label className="text-[11px] text-zinc-400 block mb-1">핵심 요소 (쉼표 구분)</label>
                 <input value={charsStr} onChange={e=>setCharsStr(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" placeholder="예: OEE/MTBF,실시간 센서,생산량 추이"/>
+                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500"/>
               </div>
             </div>
-
-            {/* Preview */}
             <div className="mb-4">
               <p className="text-[11px] text-zinc-400 mb-2">미리보기</p>
               <div className="w-48">
@@ -204,7 +182,6 @@ export default function AdminPage() {
                 }}/>
               </div>
             </div>
-
             <div className="flex gap-2">
               <button onClick={handleSave}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-all ${saved ? 'bg-emerald-600 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white'}`}>
@@ -218,7 +195,6 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Custom Templates List */}
         <div>
           <h2 className="text-sm font-bold mb-3 text-zinc-400">내 커스텀 템플릿 ({customs.length}개)</h2>
           {customs.length === 0 ? (
@@ -247,7 +223,6 @@ export default function AdminPage() {
           )}
         </div>
 
-        {/* Default Templates (read-only) */}
         <div className="mt-8">
           <h2 className="text-sm font-bold mb-3 text-zinc-400">기본 템플릿 ({DEFAULT_TEMPLATES.length}개) <span className="text-[10px] font-normal">읽기 전용</span></h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -260,8 +235,15 @@ export default function AdminPage() {
             ))}
           </div>
         </div>
-
       </div>
     </div>
+  )
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-zinc-950 flex items-center justify-center"><div className="text-zinc-500 text-sm">로딩 중...</div></div>}>
+      <AdminContent />
+    </Suspense>
   )
 }
